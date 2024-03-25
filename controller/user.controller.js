@@ -20,9 +20,12 @@ const sendConfirmationEmail = async(email, password) => {
     try {
         const transporter = nodemailer.createTransport({
             service: 'gmail',
+            host: "smtp.gmail.com",
             auth: {
                 user: process.env.EMAIL,
+                // user:"servicezemix@gmail.com",
                 pass: process.env.PASSWORD,
+                // pass:"ldzc xbhk lfvx boxr"
             },
         });
         // Calculate the expiry timestamp (48 hours from now)
@@ -32,6 +35,7 @@ const sendConfirmationEmail = async(email, password) => {
 
         const mailOptions = {
             from: process.env.EMAIL,
+            // from:"servicezemix@gmail.com",
             to: email,
             subject: 'Registration Confirmation - Zemex Service',
             html: `
@@ -106,8 +110,8 @@ const sendConfirmationEmail = async(email, password) => {
           </html>
             `,
         };
-        await transporter.sendMail(mailOptions);
-        console.log('Confirmation email sent successfully');
+        const mailsent = await transporter.sendMail(mailOptions);
+        console.log('Confirmation email sent successfully', mailsent);
     } catch (error) {
         console.error('Error sending confirmation email:', error);
     }
