@@ -79,7 +79,7 @@ const sendConfirmationEmail = async(user, password) => {
               <p>
                 Please stay in touch with our customer service for any further support:
                 <ul>
-                  <li><strong>Customer Care:</strong> 8983281770 (Mon - Sat, 10 AM - 5 PM)</li>
+                  <li><strong>Customer Care:</strong>8983281770 (Mon - Sat, 10 AM - 5 PM)</li>
                   <li><strong>HelpLine No:</strong>8983281770</li>
                   
                   <li><strong>Email:</strong>zemixservice@gmail.com</li>
