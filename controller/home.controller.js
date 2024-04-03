@@ -8,6 +8,8 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const path = require('path');
 const cloudinary = require('../config/cloudinary')
+const AssignmentDetails = require('../models/assingmentDetails.schema');
+const { faker } = require('@faker-js/faker');
 
 
 const sendConfirmationEmail = async(user, password) => {
@@ -77,7 +79,7 @@ const sendConfirmationEmail = async(user, password) => {
               <p>
                 Please stay in touch with our customer service for any further support:
                 <ul>
-                  <li><strong>Customer Care:</strong> 123 (Mon - Sat, 10 AM - 5 PM)</li>
+                  <li><strong>Customer Care:</strong> 8983281770 (Mon - Sat, 10 AM - 5 PM)</li>
                   <li><strong>HelpLine No:</strong>8983281770</li>
                   
                   <li><strong>Email:</strong>zemixservice@gmail.com</li>
@@ -414,4 +416,30 @@ const getTodaysRegistrations = async (req, res) => {
       }
 }
 
-module.exports = { signup, signin, adminsignin, add_terms, get_terms, get_terms_by_id, search_agreement, changePassword,getTodaysRegistrations };
+
+function generateRandomData() {
+    return {
+        name: faker.person.firstName(), // Generate full name
+        address: faker.location.secondaryAddress(),
+        pinCode: faker.location.zipCode(),
+        jobFunctional: faker.person.jobTitle(), // Temporarily using deprecated method
+        phone: faker.phone.number(),
+        annualRevenue: faker.finance.amount() * 1000,
+        cleanCode: faker.phone.imei()
+    };
+}
+
+async function populateDatabase(req, res) {
+    try {
+        // Generate and insert 520 random data objects
+        const dataObjects = Array.from({ length:520 }, generateRandomData);
+        await AssignmentDetails.insertMany(dataObjects);
+        console.log('Data inserted successfully');
+        res.send(200).json({"success": true})
+
+    } catch (err) {
+        console.error('Error inserting data:', err);
+    } 
+}
+
+module.exports = { signup, signin, adminsignin, add_terms, get_terms, get_terms_by_id, search_agreement, changePassword,getTodaysRegistrations, populateDatabase };
