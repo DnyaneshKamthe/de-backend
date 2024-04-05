@@ -334,7 +334,9 @@ const get_terms_by_id = async(req, res) => {
         if (!results) {
             return res.status(404).json({ message: 'Not Found Any Record' });
         }
-        res.status(200).json(results);
+        const userEmail = results?.email;
+        const userData = await User.findOne({email : userEmail});
+        res.status(200).json({results,userData});
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: 'Internal Server Erro!' });
