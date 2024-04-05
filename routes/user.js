@@ -11,7 +11,7 @@ router.use(bodyParser.urlencoded({ extended: true }));
 // const bcrypt = require('bcrypt');
 const { signup, signin, adminsignin, add_terms, get_terms, get_terms_by_id, search_agreement, changePassword, getTodaysRegistrations, populateDatabase } = require('../controller/home.controller');
 const { add_employee, get_all_employee, delete_employee, edit_employee, getemployee_by_id, search_employee } = require('../controller/employee.controller');
-const { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user } = require('../controller/user.controller');
+const { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement } = require('../controller/user.controller');
 const {
     add_assignment,
     get_assignments,
@@ -94,5 +94,8 @@ router.get("/getTodaysRegistrations",getTodaysRegistrations)
 
 // populate database
 router.post("/populateDatabase", populateDatabase)
+
+// delete agreement
+router.post("/deleteAgreement/:id", deleteAgreement)
 
 module.exports = router;

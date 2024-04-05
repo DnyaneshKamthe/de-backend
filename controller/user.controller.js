@@ -673,7 +673,7 @@ const sendUserInfo = async(req, res) => {
               <hr style="border: 1px solid #ddd; margin: 15px 0;">
               
               <p style="font-size: 16px; text-align: justify;">Stay in touch with our customer service for more support.</p>
-              <p style="font-size: 16px;"><strong>Customer Care:</strong> 123 (10 AM - 5 PM, Mon - Sat)</p>
+              <p style="font-size: 16px;"><strong>Customer Care:</strong> 8983281770 (10 AM - 5 PM, Mon - Sat)</p>
               <p style="font-size: 16px;">Mail us anytime: <a href="mailto:helplinezxservicewww@gmail.com" style="color: #007bff; text-decoration: none;">helplinezxservicewww@gmail.com</a></p>
               <p style="font-size: 16px;">You can download your signed agreement <a href="https://zemixservices.netlify.app/employmentformdetails/${aggrUserId ._id}" style="color: #007bff; text-decoration: none;">here</a></p>
               <p style="font-size: 16px;"><strong>Company Information:</strong><br>
@@ -925,4 +925,24 @@ const get_successOrfreeze_user = async(req, res) => {
     }
 };
 
-module.exports = { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user };
+
+const deleteAgreement = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const user = await Agreement.findOne({ _id: id });
+        if (!user) {
+            return res.status(404).json({ message: 'User Not found' });
+        }
+        const email = user.email;
+        await User.deleteOne({email: email});
+        await Agreement.deleteOne({ _id: user._id });
+
+
+        res.status(200).json({ message: 'Agreement Deleted' });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: 'Internal Server Error..' });
+    }
+}
+
+module.exports = { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement };
