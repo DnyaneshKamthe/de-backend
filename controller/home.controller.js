@@ -394,14 +394,18 @@ const getTodaysRegistrations = async (req, res) => {
     try {
         // Query users by status
         const start = new Date();
-        start.setHours(0,0,0,0);
+        // start.setHours(0,0,0,0);
+        start.setUTCHours(0,0,0,0);
 
         const end = new Date(); 
-        end.setHours(23,59,59,999);
+        // end.setHours(23,59,59,999);
+        end.setUTCHours(23,59,59,999);
+
+        console.log(start, end, "start end")
         const users = await User.aggregate([
             { 
               $match: {
-                status: "Registered",  
+                // status: "Registered",  
                 createdAt: {
                   $gte: start,
                   $lt: end 
