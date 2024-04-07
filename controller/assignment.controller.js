@@ -12,7 +12,8 @@ const { setGlobalAssignmentDetailId, getGlobalAssignmentDetailId } = require('./
  * @description Add a new assignment to the database
  * @returns Assignment object
  ******************************************************/
-const add_assignment = async(req, res) => {
+const 
+add_assignment = async(req, res) => {
     try {
         const userId = req.params.id;
         const { name, address, pinCode, jobFunctional, phone, annualRevenue, cleanCode } = req.body;

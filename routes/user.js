@@ -49,7 +49,7 @@ router.post("/search_agreement", search_agreement);
 
 router.post("/add_employee", add_employee);
 router.get("/get_all_employee", get_all_employee);
-router.delete("/delete_employee/:id", delete_employee);
+router.post("/delete_employee/:id", delete_employee);
 router.put("/edit_employee/:id", edit_employee);
 router.post("/search_employee", search_employee);
 

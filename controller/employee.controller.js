@@ -9,7 +9,15 @@ const Employee = require('../models/employee');
  ******************************************************/
 const add_employee = async(req, res) => {
     try {
-        const { name, email, mobile, address, salary, designation } = req.body;
+        const {name,
+            email,
+            password,
+            accesscode,
+            mobile,
+            address,
+            salary,
+            designation } = req.body;
+        console.log(req.body);
         // Check required fields are provided
         if (!name || !email || !mobile) {
             return res.status(400).json({ message: 'All fields are required.' });
@@ -19,13 +27,16 @@ const add_employee = async(req, res) => {
         if (existingEmployee) {
             return res.status(400).json({ message: 'Email  already exists.' });
         }
+        // Create a new instance of Employee model
         const newEmployee = new Employee({
             name,
             email,
+            password,
+            accesscode,
             mobile,
             address,
             salary,
-            designation,
+            designation
         });
         // Save the new employee
         const savedEmployee = await newEmployee.save();
@@ -85,6 +96,7 @@ const get_all_employee = async(req, res) => {
 const delete_employee = async(req, res) => {
     try {
         const employeeId = req.params.id;
+        console.log(employeeId);
         // Check if EmployeeId is provided
         if (!employeeId) {
             return res.status(400).json({ message: 'Employee ID is required.' });
