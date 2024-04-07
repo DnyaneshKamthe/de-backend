@@ -238,7 +238,7 @@ const forgot_password = async(req, res) => {
             const otp = generateOTP();
             user.passwordResetOTP = otp;
             try {
-                const updatedUser = await user.save();
+                const updatedUser = await Adminlogin.save();
                 // Send OTP to user's email
                 await sendOTPEmail(user.email, otp);
                 res.json({ message: 'User verified successfully, and OTP sent via mail.', user_id: user._id });

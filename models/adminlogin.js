@@ -21,6 +21,9 @@ const adminloginSchema = new mongoose.Schema({
         type: String,
         default: 'Admin',
     },
+    otp:{
+        type:Number,
+    }
 });
 
 module.exports = mongoose.model('AdminLogin', adminloginSchema);
