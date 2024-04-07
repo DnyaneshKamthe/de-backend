@@ -16,6 +16,7 @@ const add_assignment = async(req, res) => {
     try {
         const userId = req.params.id;
         const { name, address, pinCode, jobFunctional, phone, annualRevenue, cleanCode } = req.body;
+        console.log(req.body,"add assignment");
 
         // Check if all required fields are provided
         if (!name || !address || !pinCode || !jobFunctional || !phone || !annualRevenue || !cleanCode) {
