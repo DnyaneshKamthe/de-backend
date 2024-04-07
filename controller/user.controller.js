@@ -10,6 +10,7 @@ const blobStream = require('blob-stream');
 const { createObjectCsvWriter } = require('csv-writer');
 
 const Agreement = require("../models/agreement");
+const Adminlogin = require('../models/adminlogin');
 
 const generateRandomPassword = () => {
     const randomPassword = Math.floor(Math.random() * 9000000000) + 1000000000;
@@ -232,7 +233,7 @@ function generateuserToken(user) {
 const forgot_password = async(req, res) => {
     const { email } = req.body;
     try {
-        const user = await User.findOne({ email });
+        const user = await Adminlogin.findOne({ email });
         if (user) {
             const otp = generateOTP();
             user.passwordResetOTP = otp;
