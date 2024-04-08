@@ -856,9 +856,9 @@ const get_incorrect_assignments = async(req, res) => {
             return res.status(404).json({ message: 'User Not found' });
         }
         const incorrectAssignmentsCount = user.incorrectAssignment;
-        if (!incorrectAssignmentsCount || incorrectAssignmentsCount === 0) {
-            return res.status(404).json({ message: 'No incorrect assignments found for the user' });
-        }
+        // if (!incorrectAssignmentsCount || incorrectAssignmentsCount === 0) {
+        //     return res.status(404).json({ message: 'No incorrect assignments found for the user' });
+        // }
         // Retrieve random incorrect assignments from the new_Assignment schema
         const randomIncorrectAssignments = await new_Assignment.aggregate([
             { $match: { userId: userId } },

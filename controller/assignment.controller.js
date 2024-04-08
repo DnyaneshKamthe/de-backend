@@ -45,7 +45,7 @@ add_assignment = async(req, res) => {
 
         // Save the new assignment
         const savedAssignment = await newAssignment.save();
-
+        console.log(savedAssignment._id)
         // Update total assignments (if needed)
         const user = await User.findById(userId);
         if (user) {
