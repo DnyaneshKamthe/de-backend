@@ -25,10 +25,10 @@ add_assignment = async(req, res) => {
         // }
 
         // Check if the name is unique (optional)
-        const existingAssignment = await new_Assignment.findOne({ name });
-        if (existingAssignment) {
-            return res.status(400).json({ message: "Name already exists for an assignment." });
-        }
+        // const existingAssignment = await new_Assignment.findOne({ name });
+        // if (existingAssignment) {
+        //     return res.status(400).json({ message: "Name already exists for an assignment." });
+        // }
         const globalId = getGlobalAssignmentDetailId();
         // Use the globalAssignmentDetailId directly
         const newAssignment = new new_Assignment({
