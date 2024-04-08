@@ -362,39 +362,53 @@ const submit_password = async(req, res) => {
  * @description Get all Users from Database
  * @returns Array of User objects
  ******************************************************/
-const get_all_user = async(req, res) => {
+// const get_all_user = async(req, res) => {
+//     try {
+//         const defaultPage = 1;
+//         const defaultLimit = 10;
+//         // Get page number and limit from query parameters (use default values if not provided)
+//         const { page = defaultPage, limit = defaultLimit } = req.query;
+//         const pageNumber = parseInt(page, 10);
+//         const limitNumber = parseInt(limit, 10);
+//         if (isNaN(pageNumber) || isNaN(limitNumber) || pageNumber < 1 || limitNumber < 1) {
+//             return res.status(400).json({ message: 'Invalid page or limit values.' });
+//         }
+//         // Get the total number of users 
+//         const totalUsers = await User.countDocuments();
+//         // Calculate the total number of pages
+//         const totalPages = Math.ceil(totalUsers / limitNumber);
+//         // Ensure the requested page is within bounds
+//         if (pageNumber > totalPages) {
+//             return res.status(400).json({ message: 'Invalid page number.' });
+//         }
+//         // Calculate the skip value based on the page number and limit
+//         const skip = (pageNumber - 1) * limitNumber;
+//         const allUser = await User.find().sort({ _id: -1 }).skip(skip).limit(limitNumber);
+//         res.status(200).json({
+//             allUser,
+//             currentPage: pageNumber,
+//             totalPages,
+//             totalUsers,
+//         });
+//     } catch (error) {
+//         console.error(error);
+//         res.status(500).json({ error: 'Internal Server Error' });
+//     }
+// }
+
+const get_all_user = async (req, res) => {
     try {
-        const defaultPage = 1;
-        const defaultLimit = 10;
-        // Get page number and limit from query parameters (use default values if not provided)
-        const { page = defaultPage, limit = defaultLimit } = req.query;
-        const pageNumber = parseInt(page, 10);
-        const limitNumber = parseInt(limit, 10);
-        if (isNaN(pageNumber) || isNaN(limitNumber) || pageNumber < 1 || limitNumber < 1) {
-            return res.status(400).json({ message: 'Invalid page or limit values.' });
-        }
-        // Get the total number of users 
-        const totalUsers = await User.countDocuments();
-        // Calculate the total number of pages
-        const totalPages = Math.ceil(totalUsers / limitNumber);
-        // Ensure the requested page is within bounds
-        if (pageNumber > totalPages) {
-            return res.status(400).json({ message: 'Invalid page number.' });
-        }
-        // Calculate the skip value based on the page number and limit
-        const skip = (pageNumber - 1) * limitNumber;
-        const allUser = await User.find().sort({ _id: -1 }).skip(skip).limit(limitNumber);
-        res.status(200).json({
-            allUser,
-            currentPage: pageNumber,
-            totalPages,
-            totalUsers,
-        });
+      // Remove pagination logic
+      const allUsers = await User.find().sort({ _id: -1 }); // Fetch all users, sorted by ID descending
+  
+      res.status(200).json({
+        allUsers,
+      });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Internal Server Error' });
+      console.error(error);
+      res.status(500).json({ error: 'Internal Server Error' });
     }
-}
+  };
 
 /******************************************************
  * @getuser_by_status
@@ -583,41 +597,21 @@ const search_user_by_name = async(req, res) => {
  ******************************************************/
 const user_pagination = async(req, res) => {
     try {
-        const { status } = req.query;
-        // Set default values for page and limit
-        const defaultPage = 1;
-        const defaultLimit = 10;
-        // Get page number and limit from query parameters (use default values if not provided)
-        const { page = defaultPage, limit = defaultLimit } = req.query;
-        const pageNumber = parseInt(page, 10);
-        const limitNumber = parseInt(limit, 10);
-        if (isNaN(pageNumber) || isNaN(limitNumber) || pageNumber < 1 || limitNumber < 1) {
-            return res.status(400).json({ message: 'Invalid page or limit values.' });
-        }
+        const { status } = req.query; // Get status parameter for filtering
+    
         // Build the query object with the condition based on the status parameter
-        const query = status ? { status: status } : {};
-        // Get the total number of users based on the condition
-        const totalUsers = await User.countDocuments(query);
-        // Calculate the total number of pages
-        const totalPages = Math.ceil(totalUsers / limitNumber);
-        // Ensure the requested page is within bounds
-        if (pageNumber > totalPages) {
-            return res.status(400).json({ message: 'Invalid page number.' });
-        }
-        // Calculate the skip value based on the page number and limit
-        const skip = (pageNumber - 1) * limitNumber;
-        // Fetch users with pagination and condition
-        const users = await User.find(query).sort({ _id: -1 }).skip(skip).limit(limitNumber);
+        const query = status ? { status: status } : {}; // Empty query if no status provided
+    
+        // Fetch all users based on the condition (no pagination)
+        const users = await User.find(query).sort({ _id: -1 });
+    
         res.status(200).json({
-            users,
-            currentPage: pageNumber,
-            totalPages,
-            totalUsers,
+          users,
         });
-    } catch (error) {
+      } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Internal Server Error' });
-    }
+      }
 };
 
 
