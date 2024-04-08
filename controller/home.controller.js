@@ -370,6 +370,7 @@ const search_agreement = async(req, res) => {
 
 //change password
 const changePassword = async (req, res) => {
+    console.log(req.body)
     try {
         // get new Password from body
         const { newPassword } = req.body;

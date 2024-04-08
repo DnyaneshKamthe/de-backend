@@ -230,7 +230,7 @@ function generateuserToken(user) {
  * @description Verify User and then send otp via mail
  * @returns Message for Success
  ******************************************************/
-const forgot_password = async(req, res) => {
+const forgot_password = async (req, res) => {
     const { email } = req.body;
     try {
         const user = await Adminlogin.findOne({ email });
@@ -238,7 +238,7 @@ const forgot_password = async(req, res) => {
             const otp = generateOTP();
             user.passwordResetOTP = otp;
             try {
-                const updatedUser = await Adminlogin.save();
+                const updatedUser = await user.save(); // Fix: Change Adminlogin.save() to user.save()
                 // Send OTP to user's email
                 await sendOTPEmail(user.email, otp);
                 res.json({ message: 'User verified successfully, and OTP sent via mail.', user_id: user._id });
@@ -254,6 +254,7 @@ const forgot_password = async(req, res) => {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 }
+
 
 //Generate OTP
 function generateOTP() {
@@ -301,7 +302,7 @@ async function sendOTPEmail(email, otp) {
 const verify_otp = async(req, res) => {
     const { passwordResetOTP } = req.body; // Destructure the passwordResetOTP from req.body
     try {
-        const user = await User.findOne({ passwordResetOTP }); // Corrected the query
+        const user = await Adminlogin.findOne({ passwordResetOTP }); // Corrected the query
         if (user) {
             const id = user._id;
             res.status(200).json({ message: 'OTP verified successfully', id });
@@ -326,7 +327,7 @@ const submit_password = async(req, res) => {
     console.log(userId);
     try {
         // Find the user by ID
-        const user = await User.findById(userId);
+        const user = await Adminlogin.findById(userId);
         // Check if the user exists
         console.log(user);
         if (newPassword == "" || confirmPassword == "") {
@@ -339,7 +340,7 @@ const submit_password = async(req, res) => {
             }
             // Update password and reset OTP
             user.password = newPassword;
-            user.passwordResetOTP = undefined;
+            // user.passwordResetOTP = undefined;
             // Save changes to the database
             await user.save();
             // Respond with success message

@@ -20,9 +20,9 @@ add_assignment = async(req, res) => {
         console.log(req.body,"add assignment");
 
         // Check if all required fields are provided
-        if (!name || !address || !pinCode || !jobFunctional || !phone || !annualRevenue || !cleanCode) {
-            return res.status(400).json({ message: "All fields are required." });
-        }
+        // if (!name || !address || !pinCode || !jobFunctional || !phone || !annualRevenue || !cleanCode) {
+        //     return res.status(400).json({ message: "All fields are required." });
+        // }
 
         // Check if the name is unique (optional)
         const existingAssignment = await new_Assignment.findOne({ name });
