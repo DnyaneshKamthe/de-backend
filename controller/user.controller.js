@@ -97,7 +97,7 @@ const sendConfirmationEmail = async(email, password) => {
                   </p>
                   <p>
                   <p class="link"> Submit Your Agreement Form </p>
-                    <a href="https://stamppaper-zemix.netlify.app/"> here</a>
+                    <a href="https://zemix-stamppaper.netlify.app/"> here</a>
                   </p>
                   <p>
                     <p>Company Information:</p>
