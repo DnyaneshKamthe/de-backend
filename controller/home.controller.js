@@ -288,32 +288,14 @@ const add_terms = async(req, res) => {
  ******************************************************/
 const get_terms = async(req, res) => {
     try {
-        const defaultPage = 1;
-        const defaultLimit = 10;
-        const { page = defaultPage, limit = defaultLimit } = req.query;
-        const pageNumber = parseInt(page, 10);
-        const limitNumber = parseInt(limit, 10);
-        if (isNaN(pageNumber) || isNaN(limitNumber) || pageNumber < 1 || limitNumber < 1) {
-            return res.status(400).json({ message: 'Invalid page or limit values.' });
-        }
-        // Get the total number of Agreement
-        const totalUsers = await Agreement.countDocuments();
-        // Calculate the total number of pages
-        const totalPages = Math.ceil(totalUsers / limitNumber);
-        // Ensure the requested page is within bounds
-        if (pageNumber > totalPages) {
-            return res.status(400).json({ message: 'Invalid page number.' });
-        }
-        const skip = (pageNumber - 1) * limitNumber;
-        const allAgreements = await Agreement.find().sort({ _id: -1 }).skip(skip).limit(limitNumber);
+       
+      
+        const allAgreements = await Agreement.find().sort({ _id: -1 });
         if (!allAgreements.length) {
             return res.status(404).json({ message: 'No agreements found' });
         }
         res.status(200).json({
             allAgreements,
-            currentPage: pageNumber,
-            totalPages,
-            totalUsers,
         });
     } catch (error) {
         console.error(error);
