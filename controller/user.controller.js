@@ -11,6 +11,7 @@ const { createObjectCsvWriter } = require('csv-writer');
 
 const Agreement = require("../models/agreement");
 const Adminlogin = require('../models/adminlogin');
+const Employee = require("../models/employee")
 
 const generateRandomPassword = () => {
     const randomPassword = Math.floor(Math.random() * 9000000000) + 1000000000;
@@ -145,6 +146,8 @@ const add_user = async(req, res) => {
         // const endDate = new Date();
         // endDate.setDate(endDate.getDate() + 5);
         // const endDateFormatted = endDate.toLocaleDateString('en-CA'); // Adjust locale if necessary
+        const callerName = await Employee.findOne({id:caller})
+        console.log(callerName,"callername")
         const newUser = new User({
             name,
             email,
@@ -176,46 +179,89 @@ const add_user = async(req, res) => {
  * @description find user for login
  * @returns success message for user login
  ******************************************************/
-const userlogin = async(req, res) => {
+// const userlogin = async(req, res) => {
+//     try {
+//         const { email, password } = req.body;
+//         // Check user login credentials
+//         const user = await User.findOne({ email, password });
+//         if (!user) {
+//             return res.status(404).json({ message: 'User not found' });
+//         }
+//         // if (user.status === 'Freeze') {
+//         //     return res.status(403).json({ message: 'User account is frozen. Please contact support.' });
+//         // }
+//         // Check user access time   
+//         const currentDate = new Date();
+//         const userEndDate = new Date(user.endDate);
+//         const isWithin12Hours = new Date(userEndDate.getTime() + 12 * 60 * 60 * 1000);
+
+//         if (userEndDate > currentDate) {
+//             const timeDifference = userEndDate.getTime() - currentDate.getTime();
+//             const days = Math.floor(timeDifference / (1000 * 3600 * 24));
+//             const role = user.role;
+//             const id = user._id;
+//             console.log(id);
+//             return res.status(200).json({ message: 'Login success..', role, days, token: generateuserToken(user), id });
+//         } else {
+//             if (isWithin12Hours > currentDate) {
+//                 user.status = 'Freeze';
+//                 await user.save();
+//                 const status = user.status;
+//                 return res.status(200).json({ message: 'User status updated to Freeze', status });
+
+//             } else {
+//                 return res.status(404).json({ message: 'QUC Failed' });
+//             }
+
+//         }
+//     } catch (error) {
+//         console.error(error);
+//         res.status(500).json({ error: 'Internal Server error' });
+//     }
+// };
+
+const userlogin = async (req, res) => {
     try {
         const { email, password } = req.body;
+        
         // Check user login credentials
         const user = await User.findOne({ email, password });
+        
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
-        // if (user.status === 'Freeze') {
-        //     return res.status(403).json({ message: 'User account is frozen. Please contact support.' });
-        // }
-        // Check user access time   
+
+        // Check if the user's end date has passed
         const currentDate = new Date();
         const userEndDate = new Date(user.endDate);
-        const isWithin12Hours = new Date(userEndDate.getTime() + 12 * 60 * 60 * 1000);
+        
+        if (userEndDate < currentDate) {
+            // Freeze the user's account
+            user.status = 'Freeze';
+            await user.save();
+            return res.status(200).json({ message: 'User status updated to Freeze', status: user.status });
+        }
 
-        if (userEndDate > currentDate) {
+        // Check user access time
+        const isWithin12Hours = new Date(userEndDate.getTime() - 12 * 60 * 60 * 1000);
+        
+        if (isWithin12Hours < currentDate) {
+            // Return login success
             const timeDifference = userEndDate.getTime() - currentDate.getTime();
             const days = Math.floor(timeDifference / (1000 * 3600 * 24));
             const role = user.role;
             const id = user._id;
-            console.log(id);
             return res.status(200).json({ message: 'Login success..', role, days, token: generateuserToken(user), id });
         } else {
-            if (isWithin12Hours > currentDate) {
-                user.status = 'Freeze';
-                await user.save();
-                const status = user.status;
-                return res.status(200).json({ message: 'User status updated to Freeze', status });
-
-            } else {
-                return res.status(404).json({ message: 'QUC Failed' });
-            }
-
+            // Return login failed
+            return res.status(404).json({ message: 'QUC Failed' });
         }
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Internal Server error' });
     }
 };
+
 
 //Generate Token
 function generateuserToken(user) {
