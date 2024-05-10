@@ -194,6 +194,10 @@ const userlogin = async(req, res) => {
         const currentDate = new Date();
         const userEndDate = new Date(user.endDate);
         const isWithin12Hours = new Date(userEndDate.getTime() + 12 * 60 * 60 * 1000);
+        console.log("Dates are",currentDate,userEndDate,isWithin12Hours);
+        console.log("Dates are",userEndDate < currentDate);
+        console.log("Dates are",userEndDate >
+         currentDate);
 
         if (userEndDate < currentDate) {
             // Freeze the user's account
@@ -228,6 +232,52 @@ const userlogin = async(req, res) => {
     }
 };
 
+
+async function updateCallerNames() {
+    try {
+      const users = await User.find(); // Fetch all users
+  
+      for (const user of users) {
+        let employeeName; // Variable to hold the employee name
+  
+        // Handle String Caller Values
+        if (typeof user.caller === 'string') {
+          const employee = await Employee.findOne({ _id: user.caller });
+          if (employee) {
+            employeeName = employee.name;
+          } else {
+            console.warn('Employee not found:', user.caller); // Handle missing employees
+          }
+        }
+  
+        // Handle Reference ID Caller Values
+        else if (user.caller instanceof mongoose.Schema.Types.ObjectId) {
+          const employee = await Employee.findById(user.caller); // Use findById for reference IDs
+          if (employee) {
+            employeeName = employee.name;
+          } else {
+            console.warn('Employee not found:', user.caller); // Handle missing employees
+          }
+        }
+  
+        // Update User Document (if employee name found)
+        if (employeeName) {
+          user.callerName = employeeName; // Update optional field (if added)
+          user.caller = employeeName; // Update caller field with name
+          await user.save();
+        }
+      }
+  
+      console.log('Updated documents:', users.length);
+    } catch (err) {
+      console.error('Error updating documents:', err);
+    } finally {
+      mongoose.connection.close(); // Close connection after operation
+    }
+  }
+  
+
+ 
 // const userlogin = async (req, res) => {
 //     try {
 //         const { email, password } = req.body;
@@ -619,29 +669,62 @@ const getuser_by_id = async(req, res) => {
  * @description Search user by it name
  * @returns User object
  ******************************************************/
-const search_user_by_name = async(req, res) => {
+// const search_user_by_name = async(req, res) => {
+//     try {
+//         const { status } = req.query;
+//         const { name } = req.body;
+//         // Check if name is provided
+//         if (name == "") {
+//             return res.status(404).json({ message: 'Please Enter Any Values for Search.' });
+//         }
+//         if (!name) {
+//             return res.status(400).json({ message: 'Name is required for searching.' });
+//         }
+//         // Search for users by name and optional status
+//         const query = { name: { $regex: new RegExp(name, 'i') } };
+//         if (status) {
+//             query.status = status;
+//         }
+//         const users = await User.find(query);
+//         res.status(200).json({ users });
+//     } catch (error) {
+//         console.error(error);
+//         res.status(500).json({ error: 'Internal Server Error' });
+//     }
+// };
+
+const search_user_by_name = async (req, res) => {
     try {
         const { status } = req.query;
         const { name } = req.body;
+
         // Check if name is provided
-        if (name == "") {
-            return res.status(404).json({ message: 'Please Enter Any Values for Search.' });
-        }
         if (!name) {
             return res.status(400).json({ message: 'Name is required for searching.' });
         }
-        // Search for users by name and optional status
-        const query = { name: { $regex: new RegExp(name, 'i') } };
+
+        // Construct query to search across name, email, and mobile fields
+        const query = {
+            $or: [
+                { name: { $regex: new RegExp(name, 'i') } },
+                { email: { $regex: new RegExp(name, 'i') } },
+                { mobile: { $regex: new RegExp(name, 'i') } }
+            ]
+        };
         if (status) {
             query.status = status;
         }
+
+        // Search for users using the constructed query
         const users = await User.find(query);
+
         res.status(200).json({ users });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Internal Server Error' });
     }
 };
+
 
 /******************************************************
  * @user_pagination
@@ -931,49 +1014,67 @@ const get_incorrect_assignments = async(req, res) => {
  * @description Get Success or Freeze User
  * @returns User object
  ******************************************************/
-const get_successOrfreeze_user = async(req, res) => {
+// const get_successOrfreeze_user = async(req, res) => {
+//     try {
+//         const defaultPage = 1;
+//         const defaultLimit = 10;
+//         // Get page number and limit from query parameters
+//         const { page = defaultPage, limit = defaultLimit } = req.query;
+//         const pageNumber = parseInt(page, 10);
+//         const limitNumber = parseInt(limit, 10);
+//         if (isNaN(pageNumber) || isNaN(limitNumber) || pageNumber < 1 || limitNumber < 1) {
+//             return res.status(400).json({ message: 'Invalid page or limit values.' });
+//         }
+//         // Get the total number of users 
+//         const totalUsers = await User.countDocuments({
+//             $or: [
+//                 { status: 'Success' },
+//                 { status: 'Freeze' }
+//             ]
+//         });
+//         // Calculate the total number of pages
+//         const totalPages = Math.ceil(totalUsers / limitNumber);
+//         // Ensure the requested page is within bounds
+//         if (pageNumber > totalPages) {
+//             return res.status(400).json({ message: 'Invalid page number.' });
+//         }
+//         // Calculate the skip value based on the page number and limit
+//         const skip = (pageNumber - 1) * limitNumber;
+//         const users = await User.find({
+//             $or: [
+//                 { status: 'Success' },
+//                 { status: 'Freeze' }
+//             ]
+//         }).sort({ _id: -1 }).skip(skip).limit(limitNumber);
+//         res.status(200).json({
+//             users,
+//             currentPage: pageNumber,
+//             totalPages,
+//             totalUsers,
+//         });
+//     } catch (error) {
+//         console.log(error);
+//         res.status(500).json({ error: 'Internal Server Error..' });
+//     }
+// };
+
+const get_successOrfreeze_user = async (req, res) => {
     try {
-        const defaultPage = 1;
-        const defaultLimit = 10;
-        // Get page number and limit from query parameters
-        const { page = defaultPage, limit = defaultLimit } = req.query;
-        const pageNumber = parseInt(page, 10);
-        const limitNumber = parseInt(limit, 10);
-        if (isNaN(pageNumber) || isNaN(limitNumber) || pageNumber < 1 || limitNumber < 1) {
-            return res.status(400).json({ message: 'Invalid page or limit values.' });
-        }
-        // Get the total number of users 
-        const totalUsers = await User.countDocuments({
-            $or: [
-                { status: 'Success' },
-                { status: 'Freeze' }
-            ]
-        });
-        // Calculate the total number of pages
-        const totalPages = Math.ceil(totalUsers / limitNumber);
-        // Ensure the requested page is within bounds
-        if (pageNumber > totalPages) {
-            return res.status(400).json({ message: 'Invalid page number.' });
-        }
-        // Calculate the skip value based on the page number and limit
-        const skip = (pageNumber - 1) * limitNumber;
+        // Get all users with status "Success" or "Freeze"
         const users = await User.find({
             $or: [
                 { status: 'Success' },
                 { status: 'Freeze' }
             ]
-        }).sort({ _id: -1 }).skip(skip).limit(limitNumber);
-        res.status(200).json({
-            users,
-            currentPage: pageNumber,
-            totalPages,
-            totalUsers,
-        });
+        }).sort({ _id: -1 });
+
+        res.status(200).json({ users });
     } catch (error) {
         console.log(error);
         res.status(500).json({ error: 'Internal Server Error..' });
     }
 };
+
 
 
 const deleteAgreement = async (req, res) => {
@@ -995,4 +1096,4 @@ const deleteAgreement = async (req, res) => {
     }
 }
 
-module.exports = { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement };
+module.exports = { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, updateCallerNames, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement };
