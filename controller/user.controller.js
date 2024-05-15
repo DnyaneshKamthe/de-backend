@@ -113,7 +113,7 @@ const sendConfirmationEmail = async(email, password) => {
             `,
         };
         const mailsent = await transporter.sendMail(mailOptions);
-        console.log('Confirmation email sent successfully', mailsent);
+        // console.log('Confirmation email sent successfully', mailsent);
     } catch (error) {
         console.error('Error sending confirmation email:', error);
     }
@@ -147,7 +147,7 @@ const add_user = async(req, res) => {
         // endDate.setDate(endDate.getDate() + 5);
         // const endDateFormatted = endDate.toLocaleDateString('en-CA'); // Adjust locale if necessary
         const callerName = await Employee.findOne({id:caller})
-        console.log(callerName,"callername")
+        // console.log(callerName,"callername")
         const newUser = new User({
             name,
             email,
@@ -194,10 +194,10 @@ const userlogin = async(req, res) => {
         const currentDate = new Date();
         const userEndDate = new Date(user.endDate);
         const isWithin12Hours = new Date(userEndDate.getTime() + 12 * 60 * 60 * 1000);
-        console.log("Dates are",currentDate,userEndDate,isWithin12Hours);
-        console.log("Dates are",userEndDate < currentDate);
-        console.log("Dates are",userEndDate >
-         currentDate);
+        // console.log("Dates are",currentDate,userEndDate,isWithin12Hours);
+        // console.log("Dates are",userEndDate < currentDate);
+        // console.log("Dates are",userEndDate >
+        //  currentDate);
 
         if (userEndDate < currentDate) {
             // Freeze the user's account
@@ -211,7 +211,7 @@ const userlogin = async(req, res) => {
             const days = Math.floor(timeDifference / (1000 * 3600 * 24));
             const role = user.role;
             const id = user._id;
-            console.log(id);
+            // console.log(id);
             return res.status(200).json({ message: 'Login success..', role, days, token: generateuserToken(user), id });
         } 
         // else {
@@ -268,7 +268,7 @@ async function updateCallerNames() {
         }
       }
   
-      console.log('Updated documents:', users.length);
+    //   console.log('Updated documents:', users.length);
     } catch (err) {
       console.error('Error updating documents:', err);
     } finally {
@@ -428,12 +428,12 @@ const verify_otp = async(req, res) => {
 const submit_password = async(req, res) => {
     const { newPassword, confirmPassword } = req.body;
     const userId = req.params.id; // Assuming you have the correct parameter name
-    console.log(userId);
+    // console.log(userId);
     try {
         // Find the user by ID
         const user = await Adminlogin.findById(userId);
         // Check if the user exists
-        console.log(user);
+        // console.log(user);
         if (newPassword == "" || confirmPassword == "") {
             return res.status(400).json({ error: 'Please Enter Any Values' });
         }
@@ -761,7 +761,7 @@ const user_pagination = async(req, res) => {
 const sendUserInfo = async(req, res) => {
     try {
         const { userId } = req.params;
-        console.log(userId, "userId");
+        // console.log(userId, "userId");
         const user = await User.findById({ _id: userId });
         const aggrUserId = await Agreement.findOne({ email: user.email });
 
@@ -820,7 +820,7 @@ const sendUserInfo = async(req, res) => {
                 console.error(error);
                 return res.status(500).json({ error: 'Internal Server Error' });
             }
-            console.log(`Email sent: ${info.response}`);
+            // console.log(`Email sent: ${info.response}`);
             res.status(200).json({ message: 'Email sent successfully' });
         });
     } catch (error) {

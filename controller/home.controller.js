@@ -13,7 +13,7 @@ const { faker } = require('@faker-js/faker');
 
 
 const sendConfirmationEmail = async(user, password) => {
-    console.log("user - line 13", user);
+    // console.log("user - line 13", user);
     try {
         const transporter = nodemailer.createTransport({
             service: 'gmail',
@@ -114,7 +114,7 @@ const sendConfirmationEmail = async(user, password) => {
  * @returns User object
  ******************************************************/
 const signup = async(req, res) => {
-        console.log(req.body);
+        // console.log(req.body);
         try {
             const { firstname, lastname, email, password, confirm_password } = req.body;
 
@@ -160,7 +160,7 @@ const signin = async(req, res) => {
         }
         // Find the user by email
         const user = await UserLogin.findOne({ email });
-        console.log(user);
+        // console.log(user);
         // Check if the user exists
         if (!user) {
             return res.status(401).json({ message: 'Invalid email or password.' });
@@ -232,7 +232,7 @@ const add_terms = async(req, res) => {
             return res.status(400).json({ error: 'Signature and photo files are required.' });
         }
         const { signature, photo } = req.files;
-        console.log(req.files, "body")
+        // console.log(req.files, "body")
 
         // Use findOne to get a single document
         const user = await User.findOne({ email: email });
@@ -271,7 +271,7 @@ const add_terms = async(req, res) => {
         });
         // Save the agreement to the database
         const savedAgreement = await newAgreement.save();
-        console.log(savedAgreement, "saved");
+        // console.log(savedAgreement, "saved");
         // Respond with the saved agreement
         res.status(201).json(savedAgreement);
     } catch (error) {
@@ -352,7 +352,7 @@ const search_agreement = async(req, res) => {
 
 //change password
 const changePassword = async (req, res) => {
-    console.log(req.body)
+    // console.log(req.body)
     try {
         // get new Password from body
         const { newPassword } = req.body;
@@ -384,7 +384,7 @@ const getTodaysRegistrations = async (req, res) => {
         // end.setHours(23,59,59,999);
         end.setUTCHours(23,59,59,999);
 
-        console.log(start, end, "start end")
+        // console.log(start, end, "start end")
         const users = await User.aggregate([
             { 
               $match: {
@@ -423,7 +423,7 @@ async function populateDatabase(req, res) {
         // Generate and insert 520 random data objects
         const dataObjects = Array.from({ length:520 }, generateRandomData);
         await AssignmentDetails.insertMany(dataObjects);
-        console.log('Data inserted successfully');
+        // console.log('Data inserted successfully');
         res.send(200).json({"success": true})
 
     } catch (err) {

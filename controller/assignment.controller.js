@@ -17,7 +17,7 @@ add_assignment = async(req, res) => {
     try {
         const userId = req.params.id;
         const { name, address, pinCode, jobFunctional, phone, annualRevenue, cleanCode } = req.body;
-        console.log(req.body,"add assignment");
+        // console.log(req.body,"add assignment");
 
         // Check if all required fields are provided
         // if (!name || !address || !pinCode || !jobFunctional || !phone || !annualRevenue || !cleanCode) {
@@ -45,7 +45,7 @@ add_assignment = async(req, res) => {
 
         // Save the new assignment
         const savedAssignment = await newAssignment.save();
-        console.log(savedAssignment._id)
+        // console.log(savedAssignment._id)
         // Update total assignments (if needed)
         const user = await User.findById(userId);
         if (user) {
@@ -112,7 +112,7 @@ const get_totalAssignment = async(req, res) => {
  * @returns Object containing assignment detail information
  ******************************************************/
 const get_assignment_details = async(req, res) => {
-    console.log("inside get assignments");
+    // console.log("inside get assignments");
     try {
         // Find the user by email
         const user = await User.findOne({ email: req.body.email });

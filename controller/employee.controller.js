@@ -17,7 +17,7 @@ const add_employee = async(req, res) => {
             address,
             salary,
             designation } = req.body;
-        console.log(req.body);
+        // console.log(req.body);
         // Check required fields are provided
         if (!name || !email || !mobile) {
             return res.status(400).json({ message: 'All fields are required.' });
@@ -96,7 +96,7 @@ const get_all_employee = async(req, res) => {
 const delete_employee = async(req, res) => {
     try {
         const employeeId = req.params.id;
-        console.log(employeeId);
+        // console.log(employeeId);
         // Check if EmployeeId is provided
         if (!employeeId) {
             return res.status(400).json({ message: 'Employee ID is required.' });
@@ -175,7 +175,7 @@ const search_employee = async(req, res) => {
         const { name } = req.body; // Destructuring to get the 'name' property
         const query = { name: { $regex: new RegExp(name, 'i') } };
         const results = await Employee.find(query);
-        console.log(results);
+        // console.log(results);
         if (name == "") {
             return res.status(404).json({ message: 'Please Enter Any Values for Search.' });
         }
