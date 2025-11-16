@@ -11,7 +11,7 @@ router.use(bodyParser.urlencoded({ extended: true }));
 // const bcrypt = require('bcrypt');
 const { signup, signin, adminsignin, add_terms, get_terms, get_terms_by_id, search_agreement, changePassword, getTodaysRegistrations, populateDatabase } = require('../controller/home.controller');
 const { add_employee, get_all_employee, delete_employee, edit_employee, getemployee_by_id, search_employee } = require('../controller/employee.controller');
-const { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, updateCallerNames, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement } = require('../controller/user.controller');
+const { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, updateCallerNames, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement, getUserByStatus } = require('../controller/user.controller');
 const {
     add_assignment,
     get_assignments,
@@ -62,7 +62,7 @@ router.delete("/delete_user/:id", delete_user);
 router.put("/edit_user/:id", edit_user);
 router.post("/search_users", search_users);
 router.post("/userlogin", userlogin);
-router.post("/updateCallerNames",updateCallerNames);
+router.post("/updateCallerNames", updateCallerNames);
 router.post("/search_user_by_name", search_user_by_name);
 router.get("/user_pagination", user_pagination);
 router.post("/sendUserInfo/:userId", sendUserInfo);
@@ -89,14 +89,18 @@ router.get("/refresh_assignment_detail/:assignmentId", refresh_get_assignment_de
 router.put("/update_assignment_Details", update_assignment_Details);
 
 // change password
-router.post("/changePassword",changePassword)
+router.post("/changePassword", changePassword)
 // get todays registered users
-router.get("/getTodaysRegistrations",getTodaysRegistrations)
+router.get("/getTodaysRegistrations", getTodaysRegistrations)
 
 // populate database
 router.post("/populateDatabase", populateDatabase)
 
 // delete agreement
 router.post("/deleteAgreement/:id", deleteAgreement)
+
+
+
+
 
 module.exports = router;

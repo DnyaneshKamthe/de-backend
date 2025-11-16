@@ -56,7 +56,7 @@ const sendConfirmationEmail = async(user, password) => {
   
               <p>
                 <strong>Here's What You Need To Do Next..</strong>
-                <a href="${process.env.FRONTEND_URL}/userlogin">Click here to get started</a>
+                <a href="${process.env.SIDE_URL}/userlogin" target="_blank" rel="noopener noreferrer">Click here to get started</a>
               </p>
   
               <p>
@@ -227,31 +227,23 @@ function generateadminToken(user) {
 const add_terms = async(req, res) => {
     try {
         const { email, startdate } = req.body;
-        // Ensure that the files are present in the request
         if (!req.files || !req.files['signature'] || !req.files['photo']) {
             return res.status(400).json({ error: 'Signature and photo files are required.' });
         }
         const { signature, photo } = req.files;
-        // console.log(req.files, "body")
-
-        // Use findOne to get a single document
         const user = await User.findOne({ email: email });
-        // Check if the user exists
         if (!user) {
             return res.status(404).json({ error: 'User not found.' });
         }
         const startDate = new Date(startdate);
+        const endDate = new Date(startdate);
         startDate.toLocaleDateString('en-CA');
-        const endDate = new Date(startdate); // Create a new Date object from startdate
         endDate.setDate(endDate.getDate() + 4);
-        const endDateFormatted = endDate.toLocaleDateString('en-CA'); // Adjust locale if necessary
+        const endDateFormatted = endDate.toLocaleDateString('en-CA');
         user.startDate = startdate;
         user.endDate = endDateFormatted;
         user.status = "Pending";
-        // Save the user with the updated status
         await user.save();
-        // Get the file path of the uploaded signature and photo
-
         let signatureFile, photoFile;
         
         if (signature) {
@@ -260,19 +252,13 @@ const add_terms = async(req, res) => {
         if (photo) {
             photoFile = await cloudinary(photo[0].buffer);
         };
-        // const signatureFilePath = req.files['signature'][0].path;
-        // const photoFilePath = req.files['photo'][0].path;
-        // Create a new agreement instance
         const newAgreement = new Agreement({
             email,
             signature: signatureFile?.secure_url,
             photo: photoFile?.secure_url,
             startdate: startDate
         });
-        // Save the agreement to the database
         const savedAgreement = await newAgreement.save();
-        // console.log(savedAgreement, "saved");
-        // Respond with the saved agreement
         res.status(201).json(savedAgreement);
     } catch (error) {
         console.error(error);
@@ -288,8 +274,6 @@ const add_terms = async(req, res) => {
  ******************************************************/
 const get_terms = async(req, res) => {
     try {
-       
-      
         const allAgreements = await Agreement.find().sort({ _id: -1 });
         if (!allAgreements.length) {
             return res.status(404).json({ message: 'No agreements found' });
@@ -388,7 +372,7 @@ const getTodaysRegistrations = async (req, res) => {
         const users = await User.aggregate([
             { 
               $match: {
-                // status: "Registered",  
+                status: "Registered",  
                 createdAt: {
                   $gte: start,
                   $lt: end 

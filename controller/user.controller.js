@@ -17,29 +17,27 @@ const generateRandomPassword = () => {
     const randomPassword = Math.floor(Math.random() * 9000000000) + 1000000000;
     return randomPassword.toString();;
 };
-//Send Mail For Registration Confirmation
-const sendConfirmationEmail = async(email, password) => {
-    try {
-        const transporter = nodemailer.createTransport({
-            service: 'gmail',
-            host: "smtp.gmail.com",
-            auth: {
-                user: process.env.EMAIL,
-                // user:"servicezemix@gmail.com",
-                pass: process.env.PASSWORD,
-                // pass:"ldzc xbhk lfvx boxr"
-            },
-        });
-        // Calculate the expiry timestamp (48 hours from now)
-        const expiryTimestamp = new Date().getTime() + 48 * 60 * 60 * 1000;
-        // Convert the timestamp to a string and encode it
-        const encodedExpiryTimestamp = encodeURIComponent(expiryTimestamp.toString());
 
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: process.env.EMAIL,
+    pass: process.env.PASSWORD,
+  },
+});
+//Send Mail For Registration Confirmation
+const sendConfirmationEmail = async(email, password, name) => {
+    try {
+        console.log("username and password",process.env.EMAIL,process.env.PASSWORD)
+        const expiryTimestamp = new Date().getTime() + 48 * 60 * 60 * 1000;
+        const encodedExpiryTimestamp = encodeURIComponent(expiryTimestamp.toString());
         const mailOptions = {
             from: process.env.EMAIL,
-            // from:"servicezemix@gmail.com",
             to: email,
-            subject: 'Registration Confirmation - Zemex Service',
+            subject: 'Registration Confirmation - Alphabet Services',
             html: `
             <html>
             <head>
@@ -87,18 +85,18 @@ const sendConfirmationEmail = async(email, password) => {
             <body>
               <div class="container">
                 <div class="header">
-                  <h2 >Zemex Service</h2>
+                  <h2 >Alphabet Services</h2>
                 </div>
                 <div class="content">
                   <p>
-                    <span>Dear User,</span>
+                    <span>Dear ${name},</span>
                   </p>
                   <p>
-                    Thank you for choosing Zemex Service. You have been successfully registered for the Data Entry Services.
+                    Thank you for choosing Alphabet Services. You have been successfully registered for the Data Entry Services.
                   </p>
                   <p>
                   <p class="link"> Submit Your Agreement Form </p>
-                    <a href="https://zemix-stamppaper.netlify.app/"> here</a>
+                    <a href="http://localhost:5173/employmentform"> here</a>
                   </p>
                   <p>
                     <p>Company Information:</p>
@@ -113,7 +111,8 @@ const sendConfirmationEmail = async(email, password) => {
             `,
         };
         const mailsent = await transporter.sendMail(mailOptions);
-        // console.log('Confirmation email sent successfully', mailsent);
+        console.log('Confirmation email sent successfully', mailsent);
+        return mailsent;
     } catch (error) {
         console.error('Error sending confirmation email:', error);
     }
@@ -128,7 +127,7 @@ const sendConfirmationEmail = async(email, password) => {
 const add_user = async(req, res) => {
     try {
         const { name, email, mobile, address, plan, caller } = req.body;
-        // Check if all required fields are provided
+        console.log("req.body...",req.body)
         if (!name || !email || !mobile || !address || !plan || !caller) {
             return res.status(400).json({ message: 'All fields are required.' });
         }
@@ -140,14 +139,8 @@ const add_user = async(req, res) => {
         }
         // Generate a random password
         const password = generateRandomPassword();
-        // // Set the startDate to the current date (only date part)
-        // const startDate = new Date().toLocaleDateString('en-CA'); // Adjust locale if necessary
-        // // Set the endDate to 5 days from the current date (only date part)
-        // const endDate = new Date();
-        // endDate.setDate(endDate.getDate() + 5);
-        // const endDateFormatted = endDate.toLocaleDateString('en-CA'); // Adjust locale if necessary
         const callerName = await Employee.findOne({id:caller})
-        // console.log(callerName,"callername")
+        console.log(callerName,"callername")
         const newUser = new User({
             name,
             email,
@@ -155,17 +148,13 @@ const add_user = async(req, res) => {
             address,
             plan,
             caller,
-            // startDate,
-            // endDate: endDateFormatted,
             status: 'Registered',
             password,
             totalAssignment: 520,
             pendingAssignment: 520,
         });
-        // Save the new user
         const savedUser = await newUser.save();
-        // Send confirmation email with PDF attachment
-        await sendConfirmationEmail(email, password);
+        await sendConfirmationEmail(email, password, name);
         res.status(201).json({ message: 'User added successfully', user: savedUser });
     } catch (error) {
         console.error(error);
@@ -274,7 +263,7 @@ async function updateCallerNames() {
     } finally {
       mongoose.connection.close(); // Close connection after operation
     }
-  }
+}
   
 
  
@@ -383,13 +372,13 @@ async function sendOTPEmail(email, otp) {
         subject: 'Password Reset OTP',
         html: `
             <div style="font-family: 'Arial', sans-serif; max-width: 600px; margin: 0 auto; background-color: #f4f4f4; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
-                <h2 style="color: #007bff; text-align: center;">Zemex Service - Password Reset OTP</h2>
+                <h2 style="color: #007bff; text-align: center;">Alphabet Services - Password Reset OTP</h2>
                 <p style="font-size: 16px; text-align: justify;">Dear User,</p>
                 <p style="font-size: 16px; text-align: justify;">Your OTP for password reset is: <strong>${otp}</strong></p>
                 <p style="font-size: 16px; text-align: justify;">Please use this OTP to reset your password. If you didn't request this, please ignore this email.</p>
                 <hr style="border: 1px solid #ddd; margin: 15px 0;">
-                <p style="font-size: 16px; text-align: justify;">Thank you for choosing Zemex Service.</p>
-                <p style="font-size: 16px; text-align: justify;">Best Regards,<br/>Zemex Service Team</p>
+                <p style="font-size: 16px; text-align: justify;">Thank you for choosing Alphabet Services.</p>
+                <p style="font-size: 16px; text-align: justify;">Best Regards,<br/>Alphabet Services Team</p>
             </div>
         `,
     };
@@ -741,8 +730,9 @@ const user_pagination = async(req, res) => {
     
         // Fetch all users based on the condition (no pagination)
         const users = await User.find(query).sort({ _id: -1 });
-    
+        const totalUsers = await User.countDocuments(query);
         res.status(200).json({
+          totalUsers,
           users,
         });
       } catch (error) {
@@ -783,12 +773,12 @@ const sendUserInfo = async(req, res) => {
         const mailOptions = {
             from: process.env.EMAIL,
             to: user.email,
-            subject: 'Welcome to Zemex Service',
+            subject: 'Welcome to Alphabet Services',
             html: `
             <div style="font-family: 'Arial', sans-serif; max-width: 600px; margin: 0 auto; background-color: #f4f4f4; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
-              <h2 style="color: #007bff; text-align: center;">Welcome to Zemex Service</h2>
+              <h2 style="color: #007bff; text-align: center;">Welcome to Alphabet Services</h2>
               <p style="font-size: 16px; text-align: justify;">Dear ${user.name},</p>
-              <p style="font-size: 16px; text-align: justify;">Thank you for choosing Zemex Service. You have been successfully registered for the work of Data Entry Services.</p>
+              <p style="font-size: 16px; text-align: justify;">Thank you for choosing Alphabet Services. You have been successfully registered for the work of Data Entry Services.</p>
               <p style="font-size: 16px; text-align: justify;">We're excited to provide you with our uninterrupted services.</p>
               <hr style="border: 1px solid #ddd; margin: 15px 0;">
               
@@ -799,7 +789,7 @@ const sendUserInfo = async(req, res) => {
                 <li style="font-size: 16px;"><strong>Phone:</strong> ${user.mobile}</li>
               </ul>
               <p style="font-size: 16px; text-align: justify;">Here's what you need to do next:</p>
-              <p style="font-size: 16px;"><a href="${process.env.FRONTEND_URL}/userlogin" style="color: #007bff; text-decoration: none; display: inline-block; margin-top: 10px; padding: 10px 20px; background-color: #007bff; color: #fff; border-radius: 5px; text-align: center;">Click here to get started</a></p>
+              <p style="font-size: 16px;"><a href="${process.env.SIDE_URL}/userlogin" target="_blank" style="color: #007bff; text-decoration: none; display: inline-block; margin-top: 10px; padding: 10px 20px; background-color: #007bff; color: #fff; border-radius: 5px; text-align: center;">Click here to get started</a></p>
               <p style="font-size: 16px;"><strong>Username:</strong> ${user.email}</p>
               <p style="font-size: 16px;"><strong>Password:</strong> ${user.password}</p>
               <p style="font-size: 16px;"><strong>Initial Starting Date:</strong> ${formatDate(user.startDate)} | <strong>Account Expiry Date:</strong> ${formatDate(user.endDate)}</p>
@@ -1095,5 +1085,7 @@ const deleteAgreement = async (req, res) => {
         res.status(500).json({ error: 'Internal Server Error..' });
     }
 }
+
+
 
 module.exports = { add_user, get_all_user, getuser_by_status, update_user_status, delete_user, edit_user, search_users, getuser_by_id, userlogin, updateCallerNames, search_user_by_name, user_pagination, sendUserInfo, forgot_password, verify_otp, submit_password, update_endDate, recovery_user, search_user_recovery, get_report_by_id, get_incorrect_assignments, get_successOrfreeze_user, deleteAgreement };

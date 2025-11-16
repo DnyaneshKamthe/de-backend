@@ -25,10 +25,10 @@ app.use('/static', express.static(path.join(__dirname, 'static')));
 // Use routes
 app.use('/user', userRoutes);
 
-app.get("/", function(request, response) {
+app.get("/", function (request, response) {
     response.send("Hello World!");
 });
 
-app.listen(PORT, function() {
+app.listen(PORT, function () {
     console.log("Started application on port %d", PORT);
 });
